@@ -1,0 +1,62 @@
+datasource db {
+  provider = "postgresql" // Ou "sqlite" ou "mysql", dependendo do banco
+  url      = env("DATABASE_URL") // URL do banco no .env
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Member {
+  id            String   @id @default(cuid()) 
+  name          String
+  birthDate     DateTime
+  congregation  Congregation @relation(fields: [congregationId], references: [id])
+  congregationId String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+
+  // finances      Finance[]
+  // documents     Document[]
+}
+
+model Congregation {
+  id        String   @id @default(cuid()) // ID único
+  name      String
+  location  String
+  members   Member[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// model Finance {
+//   id          String   @id @default(cuid())
+//   amount      Float
+//   description String
+//   date        DateTime
+//   member      Member   @relation(fields: [memberId], references: [id])
+//   memberId    String
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+// }
+
+// model Inventory {
+//   id          String   @id @default(cuid())
+//   itemName    String
+//   quantity    Int
+//   description String?
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+// }
+
+// model Document {
+//   id          String   @id @default(cuid())
+//   name        String
+//   type        String   // Tipo de documento, ex: "Cartão de Membro"
+//   issuedAt    DateTime
+//   member      Member   @relation(fields: [memberId], references: [id])
+//   memberId    String
+//   createdAt   DateTime @default(now())
+//   updatedAt   DateTime @updatedAt
+// }
