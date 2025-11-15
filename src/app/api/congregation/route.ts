@@ -1,31 +1,48 @@
-import { createCongregation, getCongregations } from "@/services/congregationService";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { createCongregation, listCongregations } from "@/services/congregationService";
+import { authMiddleware } from "@/middleware/auth";
+import { validateCongregationData, sanitizeObject } from "@/lib/validation";
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   try {
-    const token = req.headers.get("Authorization")?.split(" ")[1]; // Extraindo o token (se estiver no cabeçalho)
-
-    if (!token) {
-      return NextResponse.json({ message: "Não autenticado." }, { status: 401 });
+    // Verificar autenticação e permissões
+    const authResponse = await authMiddleware(req, 'congregations', 'write');
+    if (authResponse.status !== 200) {
+      return authResponse;
     }
 
-    const data = await req.json();
-    const congregation = await createCongregation(data, token);
+    // Validar e sanitizar dados
+    const body = await req.json();
+    const sanitizedData = sanitizeObject(body);
+    validateCongregationData(sanitizedData);
 
-    return NextResponse.json(congregation, { status: 201 });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: "Erro ao criar congregação." }, { status: 500 });
+    // Criar congregação
+    const newCongregation = await createCongregation(sanitizedData);
+    return NextResponse.json(newCongregation, { status: 201 });
+  } catch (error: any) {
+    console.error("❌ Erro ao criar congregação:", error.message);
+    return NextResponse.json(
+      { error: "Erro ao criar congregação" },
+      { status: 500 }
+    );
   }
 }
 
-
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const congregations = await getCongregations();
-    return NextResponse.json(congregations, { status: 200 });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: "Erro ao buscar congregações." }, { status: 500 });
+    // Verificar autenticação e permissões
+    const authResponse = await authMiddleware(req, 'congregations', 'read');
+    if (authResponse.status !== 200) {
+      return authResponse;
+    }
+
+    const congregations = await listCongregations();
+    return NextResponse.json(congregations);
+  } catch (error: any) {
+    console.error("❌ Erro ao listar congregações:", error.message);
+    return NextResponse.json(
+      { error: "Erro ao buscar congregações" },
+      { status: 500 }
+    );
   }
 }

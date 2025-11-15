@@ -1,52 +1,33 @@
-"use client";
+import { AppSidebar } from "@/components/app-sidebar";
+import { ChartAreaInteractive } from "@/components/chart-area-interactive";
+import { DataTable } from "@/components/data-table";
+import { SectionCards } from "@/components/section-cards";
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { useEffect, useState } from "react";
-import { auth } from "@/lib/firebase";
-export default function MembersPage() {
-  const [members, setMembers] = useState([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchMembers = async () => {
-      try {
-        const user = auth.currentUser;
 
-        if (!user) {
-          throw new Error("Usuário não autenticado");
-        }
 
-        const token = await user.getIdToken(); // 🔥 Obtém o token do usuário autenticado
+export default function Page() {
+  const [data, setData] = useState();
 
-        const response = await fetch("/api/members", {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`, // 🔥 Envia o token na requisição
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error("Erro ao buscar membros");
-        }
-
-        const data = await response.json();
-        setMembers(data);
-      } catch (error) {
-        console.error("❌ Erro ao buscar membros:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMembers();
-  }, []);
-
+  useEffect(()=>{
+    
+  },[])
   return (
-    <div>
-      <h1>Membros</h1>
-      {loading ? (
-        <p>Carregando...</p>
-      ) : (
-        members.map((m) => <p key={m.id}>{m.nome}</p>)
-      )}
-    </div>
+    <SidebarProvider>
+      <AppSidebar variant="inset" />
+      <SidebarInset>
+        <SiteHeader />
+        <div className="flex flex-1 flex-col">
+          <div className="@container/main flex flex-1 flex-col gap-2">
+            <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
+              <SectionCards />
+              <DataTable data={data} />
+            </div>
+          </div>
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

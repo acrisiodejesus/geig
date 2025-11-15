@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Calendar } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { memberService } from "@/lib/services/memberService";
+import { memberService } from "@/services/memberService";
 
 export const MemberRegistrationForm = () => {
   const router = useRouter();

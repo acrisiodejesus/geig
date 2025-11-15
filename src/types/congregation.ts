@@ -1,19 +1,24 @@
 export interface Congregation {
-  id: string; // ID único da congregação
-  nuc: string; // Número da congregação no formato ppp.ee.ccccc
-  name: string; // Nome da congregação
-  location: string; // Localização geográfica
-  country: string; // País
-  state: string; // Estado/Província
-  city: string; // Cidade/Distrito
-  administrativePost?: string; // Posto Administrativo (opcional)
-  locality?: string; // Localidade (opcional)
-  photo?: string; // Foto (opcional)
-  foundationDate: Date; // Data de fundação
-  implantatorName: string; // Nome do implantador
-  implantatorRole: string; // Cargo do implantador
-  implantatorPhone: string; // Telemóvel do implantador
-  implantatorEmail: string; // Email do implantador
-  implantatorPhoto?: string; // Foto do implantador (opcional)
-  currentLeaderNIM: string; // NIM do líder atual
+  NUC: string; // Congregation Number, ex: 110.05.00001
+  name: string;
+  countryCode: string;        // ppp
+  stateCode: string;          // ee
+  geoLocation: string;
+  country: string;
+  state: string;
+  city: string;
+  administrativePost: string;
+  locality: string;
+  photoUrl?: string;
+  foundationDate: string;
+
+  founder: {
+    name: string;
+    role: string;
+    phone: string;
+    email: string;
+    photoUrl?: string;
+  };
+
+  currentLeaderNIM: string;   // Número de Identificação do Membro
 }
